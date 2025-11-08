@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexiBase - Flexible Database</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1>FlexiBase</h1>
+                <div class="table-selector">
+                    <select id="tableSelect">
+                        <option value="">Select a table...</option>
+                    </select>
+                    <button id="newTableBtn" class="btn-icon" title="New Table">+</button>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="syncBtn" class="btn-secondary" title="Sync with filen.io">
+                    <span class="sync-icon">⟳</span> Sync
+                </button>
+                <div class="sync-status" id="syncStatus">Local Storage</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="view-switcher">
+                    <h3>Views</h3>
+                    <button class="view-btn active" data-view="table">
+                        <span class="icon">⊞</span> Table
+                    </button>
+                    <button class="view-btn" data-view="kanban">
+                        <span class="icon">▦</span> Kanban
+                    </button>
+                    <button class="view-btn" data-view="calendar">
+                        <span class="icon">📅</span> Calendar
+                    </button>
+                    <button class="view-btn" data-view="cards">
+                        <span class="icon">▢</span> Cards
+                    </button>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Filters</h3>
+                    <div id="filterControls">
+                        <input type="text" id="searchInput" placeholder="Search records..." class="search-input">
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Actions</h3>
+                    <button id="newRecordBtn" class="btn-primary btn-block">+ New Record</button>
+                    <button id="manageFieldsBtn" class="btn-secondary btn-block">Manage Fields</button>
+                    <button id="exportBtn" class="btn-secondary btn-block">Export Data</button>
+                    <button id="importBtn" class="btn-secondary btn-block">Import Data</button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-area">
+                <div id="welcomeScreen" class="welcome-screen">
+                    <h2>Welcome to FlexiBase</h2>
+                    <p>Create a new table or select an existing one to get started.</p>
+                    <button id="createFirstTable" class="btn-primary btn-large">Create Your First Table</button>
+                </div>
+
+                <!-- Table View -->
+                <div id="tableView" class="view-container" style="display: none;">
+                    <div class="table-wrapper">
+                        <table id="dataTable" class="data-table">
+                            <thead id="tableHead"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Kanban View -->
+                <div id="kanbanView" class="view-container" style="display: none;">
+                    <div class="kanban-board" id="kanbanBoard"></div>
+                </div>
+
+                <!-- Calendar View -->
+                <div id="calendarView" class="view-container" style="display: none;">
+                    <div class="calendar-header">
+                        <button id="prevMonth" class="btn-icon">‹</button>
+                        <h2 id="currentMonth"></h2>
+                        <button id="nextMonth" class="btn-icon">›</button>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </div>
+
+                <!-- Cards View -->
+                <div id="cardsView" class="view-container" style="display: none;">
+                    <div class="cards-grid" id="cardsGrid"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for New/Edit Record -->
+    <div id="recordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">New Record</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="recordForm"></form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelRecord" class="btn-secondary">Cancel</button>
+                <button id="saveRecord" class="btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Table Creation -->
+    <div id="tableModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Table</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="tableForm">
+                    <div class="form-group">
+                        <label for="tableName">Table Name</label>
+                        <input type="text" id="tableName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Fields</label>
+                        <div id="initialFields"></div>
+                        <button type="button" id="addFieldBtn" class="btn-secondary">+ Add Field</button>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button id="cancelTable" class="btn-secondary">Cancel</button>
+                <button id="createTable" class="btn-primary">Create Table</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Field Management -->
+    <div id="fieldsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Manage Fields</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="fieldsList"></div>
+                <button id="addNewField" class="btn-secondary">+ Add Field</button>
+            </div>
+            <div class="modal-footer">
+                <button id="closeFields" class="btn-primary">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="importFileInput" style="display: none;" accept=".json">
+
+    <script src="storage.js"></script>
+    <script src="database.js"></script>
+    <script src="views.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
